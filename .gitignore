@@ -1,0 +1,47 @@
+# Visual Studio / Rider / VS Code
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+/bin/
+/obj/
+/out/
+
+# Rider
+.idea/
+
+# NuGet
+*.nupkg
+# The packages folder can be ignored because of PackageReference
+**/packages/*
+
+# Visual Studio cache/options
+*.vs/
+
+# OS generated files
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Runtime
+/publish/
+*.pid
+
+# SQLite databases
+*.db
+*.sqlite
+
+# User-specific files
+*.swp
+
+# JetBrains Rider
+.idea/
+
+# Dotnet user secrets
+secrets.json
+

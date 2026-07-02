@@ -1,0 +1,198 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StudySmart.ViewModels"
+        xmlns:models="using:StudySmart.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="using:StudySmart.Converters"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
+        x:Class="StudySmart.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="StudySmart"
+        Name="Root">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.Resources>
+        <conv:DateTimeOffsetToDateTimeConverter x:Key="DateTimeConverter" />
+    </Window.Resources>
+
+    <Border Background="#F4F6F8">
+        <Grid Margin="20" RowDefinitions="Auto, *">
+            <StackPanel Spacing="10">
+                <TextBlock Text="StudySmart" FontSize="36" FontWeight="Bold" />
+                <TextBlock Text="Turn notes into topics, schedule reviews, and track readiness for each subject." Opacity="0.7" />
+            </StackPanel>
+
+            <Grid Grid.Row="1" ColumnDefinitions="360, *" ColumnSpacing="18" Margin="0,20,0,0">
+                <StackPanel Spacing="16">
+                    <Border Background="White" CornerRadius="18" Padding="18">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Create a subject" FontSize="16" FontWeight="SemiBold" />
+                            <TextBox PlaceholderText="Subject name" Text="{Binding NewSubjectName, Mode=TwoWay}" />
+                            <TextBox PlaceholderText="Description" Text="{Binding NewSubjectDescription, Mode=TwoWay}" AcceptsReturn="True" Height="70" />
+                            <DatePicker SelectedDate="{Binding NewSubjectExamDate, Mode=TwoWay, Converter={StaticResource DateTimeConverter}}" />
+                            <Button Command="{Binding AddSubjectCommand}" Content="Create subject" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="White" CornerRadius="18" Padding="18">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Subjects" FontSize="16" FontWeight="SemiBold" />
+                            <ListBox ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject, Mode=TwoWay}" Height="260">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Subject">
+                                        <Border Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding ExamDate, StringFormat='Exam: {0:MMM d, yyyy}'}" Opacity="0.7" FontSize="12" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="White" CornerRadius="18" Padding="18">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Add notes and capture content" FontSize="16" FontWeight="SemiBold" />
+                            <TextBox PlaceholderText="Paste your notes or syllabus here" Text="{Binding NewNoteContent, Mode=TwoWay}" AcceptsReturn="True" Height="120" />
+                            <Button Command="{Binding AddNoteCommand}" Content="Save note" HorizontalAlignment="Stretch" />
+                            <TextBlock Text="After notes are saved, extract relevant topics or add them manually." Opacity="0.7" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="White" CornerRadius="18" Padding="18">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Topic building" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Extract topics from saved notes or create one manually." Opacity="0.7" FontSize="12" />
+                            <Button Command="{Binding ExtractTopicsCommand}" Content="Extract topics from notes" HorizontalAlignment="Stretch" />
+                            <TextBlock Text="Manual topic" FontWeight="Bold" />
+                            <TextBox PlaceholderText="Topic name" Text="{Binding NewTopicName, Mode=TwoWay}" />
+                            <TextBox PlaceholderText="Topic summary" Text="{Binding NewTopicSummary, Mode=TwoWay}" AcceptsReturn="True" Height="70" />
+                            <Button Command="{Binding AddTopicCommand}" Content="Add topic" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="16">
+                        <Border Background="White" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="14">
+                                <TextBlock Text="Subject overview" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding SelectedSubject.Name}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="{Binding SelectedSubject.Description}" TextWrapping="Wrap" Opacity="0.75" />
+                                <StackPanel Orientation="Horizontal" Spacing="20">
+                                    <StackPanel>
+                                        <TextBlock Text="Exam date" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding SelectedSubject.ExamDate, StringFormat='{}{0:MMMM d, yyyy}'}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Countdown" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ExamCountdown}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Readiness" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ReadinessScore, StringFormat='{}{0:P0}'}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button Command="{Binding GeneratePlanCommand}" Content="Generate study plan" HorizontalAlignment="Stretch" />
+                                    <Button Command="{Binding CaptureReadinessCommand}" Content="Capture readiness" HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding WeakTopicSummary}" Opacity="0.7" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Notes for subject" FontSize="16" FontWeight="SemiBold" />
+                                <ListBox ItemsSource="{Binding Notes}" Height="170">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Note">
+                                            <Border Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+                                                <TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Topics" FontSize="16" FontWeight="SemiBold" />
+                                <ListBox ItemsSource="{Binding Topics}" SelectedItem="{Binding SelectedTopic, Mode=TwoWay}" Height="220">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Topic">
+                                            <Border Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                                        <TextBlock Text="{Binding MasteryScore, StringFormat='Mastery: {0:P0}'}" />
+                                                        <TextBlock Text="{Binding NextReviewDate, StringFormat='Next review: {0:MMM d}'}" />
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <Button Command="{Binding DataContext.MarkTopicCorrectCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Correct" />
+                                                        <Button Command="{Binding DataContext.MarkTopicIncorrectCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Needs review" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="Select a topic to update its mastery and keep your plan centered on weak areas." Opacity="0.7" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Study plan" FontSize="16" FontWeight="SemiBold" />
+                                <ListBox ItemsSource="{Binding StudyPlan}" Height="240">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:StudyPlanItem">
+                                            <Border Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding PlannedDate, StringFormat='{}{0:MMM d}'}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding TopicName}" />
+                                                    <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                                                    <TextBlock Text="{Binding DurationMinutes, StringFormat='Duration: {0} min'}" Opacity="0.7" FontSize="12" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="White" CornerRadius="18" Padding="18">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Readiness history" FontSize="16" FontWeight="SemiBold" />
+                                <ListBox ItemsSource="{Binding ReadinessSnapshots}" Height="180">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ReadinessSnapshot">
+                                            <Border Background="#F8FAFC" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding SnapshotDate, StringFormat='{}{0:MMM d, yyyy}'}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Score, StringFormat='Score: {0:P0}'}" />
+                                                    <TextBlock Text="{Binding Comment}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding StatusMessage}" Opacity="0.7" FontSize="12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
